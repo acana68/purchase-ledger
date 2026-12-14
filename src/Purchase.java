@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 // UUID = a randomly generated unique ID, like "3f2a9c1e-..."
 import java.util.UUID;
+// Objects.requireNonNull = fail immediately if a required value is missing
+import java.util.Objects;
 
 // Purchase = one completed sale: what was bought, where, when, and how much (price, tax, total)
 // Why here: this is the record the ledger keeps; every financial report is built from these
@@ -42,16 +44,36 @@ public class Purchase {
     // The calculator is passed in (not created here) = simple dependency injection; makes it easy to swap or test
     public Purchase(ProductType productType, Country country, LocalDate date,
                     BigDecimal price, TaxCalculator calculator) {
+        // check every input BEFORE building the record
+        // Prevents: a broken purchase being stored. Because purchases are immutable, a bad one
+        // could never be corrected in place.
+        // Why it matters: the ledger is the source for every financial report; garbage in stays forever.
+        Objects.requireNonNull(productType, "productType");
+        Objects.requireNonNull(country, "country");
+        Objects.requireNonNull(date, "date");
+        Objects.requireNonNull(price, "price");
+        Objects.requireNonNull(calculator, "calculator");
+        // Prevents: negative sales (and negative tax). Refunds should be their own records, not negative purchases.
+        if (price.signum() < 0) {
+            throw new IllegalArgumentException("Price cannot be negative: " + price);
+        }
+        // Prevents: fractions of a cent (9.999), which would give a total like 11.899 that no one can pay.
+        // stripTrailingZeros() so 9.990 still counts as a valid 2-decimal price
+        if (price.stripTrailingZeros().scale() > 2) {
+            throw new IllegalArgumentException("Price has more than 2 decimals: " + price);
+        }
+
         // UUID.randomUUID() makes a new unique ID; toString() turns it into text
         this.id = UUID.randomUUID().toString();
         this.productType = productType;
         this.country = country;
         this.date = date;
-        this.price = price;
+        // setScale(2) = always store exactly 2 decimals (10 → 10.00) so every amount in the ledger looks the same
+        this.price = price.setScale(2);
         // ask the calculator for the tax on this exact country, product, date, and price
-        this.tax = calculator.calculateTax(country, productType, date, price);
+        this.tax = calculator.calculateTax(country, productType, date, this.price);
         // total = price + tax; BigDecimal uses .add() instead of +
-        this.total = price.add(tax);
+        this.total = this.price.add(tax);
     }
 
     // getters only, no setters: purchases are immutable historical records

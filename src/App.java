@@ -15,24 +15,18 @@ import java.util.List;   // List = a collection to hold our tax rules
 
 
 public class App {
-    public static void main(String[] args) throws Exception {
+    // no "throws Exception": nothing here throws a checked exception, and declaring one would
+    // hide a real one if it's added later (a failure we'd want the compiler to point out)
+    public static void main(String[] args) {
         // enum = fixed list of allowed values; typos become compile errors instead of hidden bugs.
         // Used for things that rarely change (product categories, countries).
         // Things that change often, like tax rates, are stored as data instead (see TaxRule).
         // enums prevent invalid data, makes code easier to read, groups related options cleanly, and can hold extra data and methods
         // ProductType covers the kinds of things being sold: apps, music, subscriptions, books. These matter because countries tax digital products differently. Some countries tax books at a lower rate than apps.
         // Country covers where the purchase happened, because tax rules are country-specific
-    //    ProductType type = ProductType.MUSIC; // create a variable that can only hold a ProductType, and set it to MUSIC
-    //    System.out.println(type); // prints MUSIC
-    //    Country country = Country.DE; // same idea: a variable that can only hold a Country, set to DE (Germany)
-    //    System.out.println(country); //prints DE
 
-
-    //    for (Country c : Country.values()) { //values() is built into every enum; it gives back all values in order
-    //     System.out.println(c); //prints US, DE, GB, JP, one per line
-    //    }
-               // build a small set of tax rules, like a real system would load from a database
-              // SCENARIO: Germany raises the tax on apps from 19% to 21%, starting July 1, 2027
+        // build a small set of tax rules, like a real system would load from a database
+        // SCENARIO: Germany raises the tax on apps from 19% to 21%, starting July 1, 2027
         // Notice: we don't EDIT the old rule. We give it an END date, and ADD a new rule.
         // Job link: "requirements... can change quickly as legislative bodies update local laws"
 
@@ -69,11 +63,3 @@ public class App {
         System.out.println("After law change:   " + after);
     }
 }
-
-// From Step 2:
-// What you can now explain in an interview:
-
-// Why BigDecimal and not double for money: double has rounding errors, and BigDecimal is exact. Accounting has to balance.
-// Immutability: every field is final with no setters. When a law changes, you add a new rule instead of editing the old one, so past purchases and audits stay correct.
-// Effective dates: each rule knows when it applies, so a tax change can even be scheduled ahead of time.
-// Null-safety and short-circuiting: checking effectiveTo != null && first prevents a NullPointerException. 

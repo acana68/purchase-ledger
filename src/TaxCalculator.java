@@ -19,7 +19,25 @@ public class TaxCalculator {
     // constructor: the calculator is handed its rules when it's created
     // Why here: whoever builds the calculator decides which rules exist (later, they'll come from a database)
     public TaxCalculator(List<TaxRule> rules) {
-        this.rules = rules;
+        // List.copyOf = keep our OWN unchangeable copy (and reject null rules)
+        // Prevents: a caller changing their list later and silently changing which tax we charge.
+        // Why it matters: tax rules are part of the audit trail; they must not change behind our back.
+        this.rules = List.copyOf(rules);
+
+        // compare every pair of rules once (j starts after i) and reject any two that overlap
+        // Prevents: two rules that could both apply to the same purchase (e.g. the old rate never got
+        // an end date), where whichever comes first in the list would silently win.
+        // Why it matters: checking when the rules are LOADED catches a mistake in a law scheduled months
+        // ahead right away, instead of every purchase failing at checkout on the day the law starts.
+        for (int i = 0; i < this.rules.size(); i++) {
+            for (int j = i + 1; j < this.rules.size(); j++) {
+                TaxRule a = this.rules.get(i);
+                TaxRule b = this.rules.get(j);
+                if (a.overlaps(b)) {
+                    throw new IllegalStateException("Overlapping tax rules: [" + a + "] and [" + b + "]");
+                }
+            }
+        }
     }
 
     // findRule = find the ONE rule that matches this country, product type, and date
@@ -36,6 +54,7 @@ public class TaxCalculator {
             if (rule.getCountry() == country
                     && rule.getProductType() == productType
                     && rule.isActiveOn(date)) {
+                // the constructor already rejected overlapping rules, so the first match is the ONLY match
                 return rule;   // found it: hand it back and stop the method here
             }
         }

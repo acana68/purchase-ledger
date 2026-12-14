@@ -11,6 +11,8 @@ import java.math.BigDecimal;
 // local laws"; tracking when each rule is effective is how a system handles that safely.
 import java.time.LocalDate;
 
+import java.util.List;   // List = a collection to hold our tax rules
+
 
 public class App {
     public static void main(String[] args) throws Exception {
@@ -29,20 +31,32 @@ public class App {
     //    for (Country c : Country.values()) { //values() is built into every enum; it gives back all values in order
     //     System.out.println(c); //prints US, DE, GB, JP, one per line
     //    }
-        // Germany taxes apps at 19%, starting Jan 1 2024, with no end date (null)
-        // Why here: tests that a TaxRule builds correctly and prints readably
-        TaxRule rule = new TaxRule(Country.DE, ProductType.APP, new BigDecimal("0.19"),
-                                   LocalDate.of(2024, 1, 1), null);
-        System.out.println(rule);
+               // build a small set of tax rules, like a real system would load from a database
+        List<TaxRule> rules = List.of(
+                // Germany: apps 19%, books at a reduced 7%
+                new TaxRule(Country.DE, ProductType.APP,  new BigDecimal("0.19"), LocalDate.of(2024, 1, 1), null),
+                new TaxRule(Country.DE, ProductType.BOOK, new BigDecimal("0.07"), LocalDate.of(2024, 1, 1), null),
+                // UK: apps 20%
+                new TaxRule(Country.GB, ProductType.APP,  new BigDecimal("0.20"), LocalDate.of(2024, 1, 1), null)
+        );
 
-        // a date before the rule started: should be false
-        // Why here: proves old purchases won't use a rule that didn't exist yet
-        System.out.println(rule.isActiveOn(LocalDate.of(2023, 6, 1)));
+        // create the calculator and hand it the rules
+        TaxCalculator calculator = new TaxCalculator(rules);
+        LocalDate today = LocalDate.of(2026, 12, 14);
 
-        // a date after the rule started: should be true
-        System.out.println(rule.isActiveOn(LocalDate.of(2026, 12, 8)));
+        // 9.99 × 0.19 = 1.8981 → 1.90
+        System.out.println("DE app tax: " + calculator.calculateTax(Country.DE, ProductType.APP, today, new BigDecimal("9.99")));
+        // 14.99 × 0.07 = 1.0493 → 1.05
+        System.out.println("DE book tax: " + calculator.calculateTax(Country.DE, ProductType.BOOK, today, new BigDecimal("14.99")));
+        // 9.99 × 0.20 = 1.998 → 2.00
+        System.out.println("GB app tax: " + calculator.calculateTax(Country.GB, ProductType.APP, today, new BigDecimal("9.99")));
 
-
+        // Japan has NO rule, so this should throw; catch it and print the message instead of crashing
+        try {
+            calculator.calculateTax(Country.JP, ProductType.APP, today, new BigDecimal("9.99"));
+        } catch (IllegalArgumentException e) {
+            System.out.println("Expected error: " + e.getMessage());
+        }
     }
 }
 

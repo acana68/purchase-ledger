@@ -32,38 +32,41 @@ public class App {
     //     System.out.println(c); //prints US, DE, GB, JP, one per line
     //    }
                // build a small set of tax rules, like a real system would load from a database
+              // SCENARIO: Germany raises the tax on apps from 19% to 21%, starting July 1, 2027
+        // Notice: we don't EDIT the old rule. We give it an END date, and ADD a new rule.
+        // Job link: "requirements... can change quickly as legislative bodies update local laws"
+
         List<TaxRule> rules = List.of(
-                // Germany: apps 19%, books at a reduced 7%
-                new TaxRule(Country.DE, ProductType.APP,  new BigDecimal("0.19"), LocalDate.of(2024, 1, 1), null),
-                new TaxRule(Country.DE, ProductType.BOOK, new BigDecimal("0.07"), LocalDate.of(2024, 1, 1), null),
-                // UK: apps 20%
-                new TaxRule(Country.GB, ProductType.APP,  new BigDecimal("0.20"), LocalDate.of(2024, 1, 1), null)
+                // OLD rule: 19%, from Jan 1 2024, now ENDS June 30 2027 (the day before the new law starts)
+                new TaxRule(Country.DE, ProductType.APP, new BigDecimal("0.19"),
+                            LocalDate.of(2024, 1, 1), LocalDate.of(2027, 6, 30)),
+                // NEW rule: 21%, starting July 1 2027, no end date yet (null = still active)
+                new TaxRule(Country.DE, ProductType.APP, new BigDecimal("0.21"),
+                            LocalDate.of(2027, 7, 1), null)
         );
 
-        // create the calculator and hand it the rules
+        // the calculator now holds both versions of Germany's app tax
         TaxCalculator calculator = new TaxCalculator(rules);
-        LocalDate today = LocalDate.of(2026, 12, 14);
 
-        // 9.99 × 0.19 = 1.8981 → 1.90
-        System.out.println("DE app tax: " + calculator.calculateTax(Country.DE, ProductType.APP, today, new BigDecimal("9.99")));
-        // 14.99 × 0.07 = 1.0493 → 1.05
-        System.out.println("DE book tax: " + calculator.calculateTax(Country.DE, ProductType.BOOK, today, new BigDecimal("14.99")));
-        // 9.99 × 0.20 = 1.998 → 2.00
-        System.out.println("GB app tax: " + calculator.calculateTax(Country.GB, ProductType.APP, today, new BigDecimal("9.99")));
+        // same price for every purchase so the only thing that changes is the date
+        BigDecimal price = new BigDecimal("9.99");
 
-        // Japan has NO rule, so this should throw; catch it and print the message instead of crashing
-        try {
-            calculator.calculateTax(Country.JP, ProductType.APP, today, new BigDecimal("9.99"));
-        } catch (IllegalArgumentException e) {
-            System.out.println("Expected error: " + e.getMessage());
-        }
-                // create real purchases; each one calculates and locks in its own tax
-        Purchase p1 = new Purchase(ProductType.APP,  Country.DE, today, new BigDecimal("9.99"),  calculator);
-        Purchase p2 = new Purchase(ProductType.BOOK, Country.DE, today, new BigDecimal("14.99"), calculator);
+        // a purchase BEFORE the law changes: should use 19% → 9.99 × 0.19 = 1.8981 → 1.90
+        Purchase before = new Purchase(ProductType.APP, Country.DE, LocalDate.of(2027, 6, 15), price, calculator);
 
-        // print each purchase using Purchase's toString()
-        System.out.println(p1);
-        System.out.println(p2);
+        // a purchase AFTER the law changes: should use 21% → 9.99 × 0.21 = 2.0979 → 2.10
+        Purchase after = new Purchase(ProductType.APP, Country.DE, LocalDate.of(2027, 7, 15), price, calculator);
+
+        // EDGE CASES: the exact last day of the old rule and the exact first day of the new one
+        // Why here: off-by-one date bugs are common; testing the boundaries proves the logic is right
+        Purchase lastDayOld  = new Purchase(ProductType.APP, Country.DE, LocalDate.of(2027, 6, 30), price, calculator);
+        Purchase firstDayNew = new Purchase(ProductType.APP, Country.DE, LocalDate.of(2027, 7, 1),  price, calculator);
+
+        // print them in date order so the switch from 19% to 21% is easy to see
+        System.out.println("Before law change:  " + before);
+        System.out.println("Last day old rule:  " + lastDayOld);
+        System.out.println("First day new rule: " + firstDayNew);
+        System.out.println("After law change:   " + after);
     }
 }
 

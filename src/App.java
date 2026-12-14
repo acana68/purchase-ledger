@@ -57,6 +57,13 @@ public class App {
         } catch (IllegalArgumentException e) {
             System.out.println("Expected error: " + e.getMessage());
         }
+                // create real purchases; each one calculates and locks in its own tax
+        Purchase p1 = new Purchase(ProductType.APP,  Country.DE, today, new BigDecimal("9.99"),  calculator);
+        Purchase p2 = new Purchase(ProductType.BOOK, Country.DE, today, new BigDecimal("14.99"), calculator);
+
+        // print each purchase using Purchase's toString()
+        System.out.println(p1);
+        System.out.println(p2);
     }
 }
 

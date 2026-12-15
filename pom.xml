@@ -1,13 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- What: the Project Object Model, Maven's instruction file for building this project. -->
 <!-- Why here: replaces compiling by hand with javac. One command builds, tests and packages everything. -->
-<!-- Job link: Java teams at Apple build with Maven or Gradle, and CI pipelines run these same commands. -->
+<!-- Job link: Java teams build with Maven or Gradle, and CI pipelines run these same commands. -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
     <!-- What: version of the POM format itself. Always 4.0.0. -->
     <modelVersion>4.0.0</modelVersion>
+
+    <!-- What: inherit Spring Boot's default build setup. -->
+    <!-- Why here: it picks matching versions for every Spring and test library (including JUnit and Surefire), so we don't manage them one by one. -->
+    <!-- Job link: big Java codebases use a shared parent so every service uses the same tested library versions. -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.0</version>
+        <relativePath/>
+    </parent>
 
     <!-- What: the project's ID card (group = who owns it, artifact = its name, version = which release). -->
     <!-- Why here: other projects would use these three values to depend on this one. -->
@@ -18,27 +28,34 @@
 
     <properties>
         <!-- What: compile for Java 17. -->
-        <!-- Why here: 17 is a long-term-support version and is what Spring Boot 3 needs in Phase 2. -->
+        <!-- Why here: 17 is a long-term-support version and the minimum Spring Boot needs. -->
         <!-- Job link: production teams pin an LTS Java version so every machine builds the same way. -->
         <maven.compiler.release>17</maven.compiler.release>
 
         <!-- What: read source files as UTF-8. -->
         <!-- Why here: stops build warnings and garbled text across Windows and Mac. -->
-        <!-- Job link: Apple Commerce handles many countries and languages, so consistent encoding matters. -->
+        <!-- Job link: commerce systems handle many countries and languages, so consistent encoding matters. -->
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
-        <!-- What: libraries this project uses, downloaded from Maven Central. -->
+    <!-- What: libraries this project uses, downloaded from Maven Central. -->
     <!-- Why here: instead of copying jar files into the project, Maven fetches exact versions for us. -->
     <!-- Job link: production services list dependencies like this, so every build uses the same versions. -->
     <dependencies>
-        <!-- What: JUnit 5, the standard Java testing framework. -->
-        <!-- Why here: replaces LedgerChecks with real tests that mvn test runs automatically. -->
+        <!-- What: Spring MVC plus an embedded Tomcat web server. -->
+        <!-- Why here: lets the ledger answer HTTP requests (the REST API in Step 6). -->
+        <!-- Job link: commerce services expose REST endpoints that other systems call. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+
+        <!-- What: JUnit, the standard Java testing framework. No version: the Spring Boot parent picks a matching one. -->
+        <!-- Why here: lets mvn test find and run every test automatically and fail the build if one breaks. -->
         <!-- Job link: Java teams expect unit tests with every change, and CI blocks merges when tests fail. -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
-            <version>5.14.4</version>
             <!-- What: test scope means it is only used for tests. -->
             <!-- Why here: the real app never needs JUnit, so it stays out of the shipped jar. -->
             <scope>test</scope>
@@ -47,13 +64,11 @@
 
     <build>
         <plugins>
-            <!-- What: Surefire, the Maven plugin that finds and runs the tests, pinned to one version. -->
-            <!-- Why here: Maven older than 3.9 defaults to Surefire 2.12.4, which silently runs 0 JUnit 5 tests. -->
-            <!-- Job link: CI machines run many Maven versions; pinning means tests run the same everywhere. -->
+            <!-- What: Spring Boot's Maven plugin. -->
+            <!-- Why here: gives us mvn spring-boot:run and builds a runnable jar. -->
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.6.1</version>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
         </plugins>
     </build>

@@ -27,4 +27,34 @@
         <!-- Job link: Apple Commerce handles many countries and languages, so consistent encoding matters. -->
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
+
+        <!-- What: libraries this project uses, downloaded from Maven Central. -->
+    <!-- Why here: instead of copying jar files into the project, Maven fetches exact versions for us. -->
+    <!-- Job link: production services list dependencies like this, so every build uses the same versions. -->
+    <dependencies>
+        <!-- What: JUnit 5, the standard Java testing framework. -->
+        <!-- Why here: replaces LedgerChecks with real tests that mvn test runs automatically. -->
+        <!-- Job link: Java teams expect unit tests with every change, and CI blocks merges when tests fail. -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.14.4</version>
+            <!-- What: test scope means it is only used for tests. -->
+            <!-- Why here: the real app never needs JUnit, so it stays out of the shipped jar. -->
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- What: Surefire, the Maven plugin that finds and runs the tests, pinned to one version. -->
+            <!-- Why here: Maven older than 3.9 defaults to Surefire 2.12.4, which silently runs 0 JUnit 5 tests. -->
+            <!-- Job link: CI machines run many Maven versions; pinning means tests run the same everywhere. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.6.1</version>
+            </plugin>
+        </plugins>
+    </build>
 </project>

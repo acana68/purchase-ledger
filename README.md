@@ -21,7 +21,7 @@ The demo (`App`) walks through a law change: Germany raises the tax on apps from
 | `src/main/java/com/arditcana/ledger/TaxCalculator.java` | Finds the single matching rule and calculates tax rounded to cents |
 | `src/main/java/com/arditcana/ledger/Purchase.java` | An immutable purchase record: id, price, locked-in tax, total |
 | `src/main/java/com/arditcana/ledger/App.java` | Demo of the July 2027 German law change |
-| `src/main/java/com/arditcana/ledger/LedgerChecks.java` | Self-checking tests: boundary dates, overlapping/missing rules, bad input |
+| `src/test/java/com/arditcana/ledger/LedgerTest.java` | JUnit 5 tests: boundary dates, overlapping/missing rules, bad input |
 
 ## How to run
 
@@ -30,12 +30,12 @@ Requires Java 17+ and Maven.
 ```
 mvn compile
 java -cp target/classes com.arditcana.ledger.App
-java -cp target/classes com.arditcana.ledger.LedgerChecks
+mvn test
 ```
 
 ## Roadmap
 
-- **JUnit:** move `LedgerChecks` into a proper JUnit 5 test suite under a Maven or Gradle build.
+- ~~**JUnit:** move `LedgerChecks` into a proper JUnit 5 test suite under a Maven or Gradle build.~~ Done: `mvn test` runs `LedgerTest`.
 - **CI:** run the build and tests on every push (e.g. GitHub Actions).
 - **Spring Boot API:** REST endpoints to record purchases and manage tax rules.
 - **PostgreSQL:** store purchases and rules, with constraints that block overlapping rule dates.

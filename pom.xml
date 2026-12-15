@@ -50,14 +50,12 @@
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
 
-        <!-- What: JUnit, the standard Java testing framework. No version: the Spring Boot parent picks a matching one. -->
-        <!-- Why here: lets mvn test find and run every test automatically and fail the build if one breaks. -->
-        <!-- Job link: Java teams expect unit tests with every change, and CI blocks merges when tests fail. -->
+        <!-- What: Spring Boot's test toolkit: JUnit, assertions, mocking, and tools to start Spring inside a test. -->
+        <!-- Why here: lets tests check that Spring wires the services together correctly. It still includes JUnit. -->
+        <!-- Job link: Spring teams test both plain logic and the wired-up app with this one starter. -->
         <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <!-- What: test scope means it is only used for tests. -->
-            <!-- Why here: the real app never needs JUnit, so it stays out of the shipped jar. -->
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

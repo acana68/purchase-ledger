@@ -42,5 +42,3 @@ mvn test
 - **Cassandra / Redis reporting:** Cassandra for high-volume, append-only purchase history and reporting reads; Redis to cache active tax rules.
 - **Load testing:** measure purchase throughput and rule-lookup latency under realistic traffic.
 - **Monitoring:** metrics, logs and alerts for errors such as missing or overlapping rules.
-
-Study notes are in [NOTES.md](NOTES.md).

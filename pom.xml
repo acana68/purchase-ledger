@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What: the Project Object Model, Maven's instruction file for building this project. -->
+<!-- Why here: replaces compiling by hand with javac. One command builds, tests and packages everything. -->
+<!-- Job link: Java teams at Apple build with Maven or Gradle, and CI pipelines run these same commands. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <!-- What: version of the POM format itself. Always 4.0.0. -->
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- What: the project's ID card (group = who owns it, artifact = its name, version = which release). -->
+    <!-- Why here: other projects would use these three values to depend on this one. -->
+    <!-- Job link: services at big companies depend on each other's libraries by exactly these IDs. -->
+    <groupId>com.arditcana</groupId>
+    <artifactId>purchase-ledger</artifactId>
+    <version>0.1.0</version>
+
+    <properties>
+        <!-- What: compile for Java 17. -->
+        <!-- Why here: 17 is a long-term-support version and is what Spring Boot 3 needs in Phase 2. -->
+        <!-- Job link: production teams pin an LTS Java version so every machine builds the same way. -->
+        <maven.compiler.release>17</maven.compiler.release>
+
+        <!-- What: read source files as UTF-8. -->
+        <!-- Why here: stops build warnings and garbled text across Windows and Mac. -->
+        <!-- Job link: Apple Commerce handles many countries and languages, so consistent encoding matters. -->
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+</project>

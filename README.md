@@ -16,21 +16,21 @@ The demo (`App`) walks through a law change: Germany raises the tax on apps from
 
 | File | What it does |
 |---|---|
-| `src/Country.java`, `src/ProductType.java` | The allowed countries and product types |
-| `src/TaxRule.java` | One tax rate for a country and product type, with effective dates |
-| `src/TaxCalculator.java` | Finds the single matching rule and calculates tax rounded to cents |
-| `src/Purchase.java` | An immutable purchase record: id, price, locked-in tax, total |
-| `src/App.java` | Demo of the July 2027 German law change |
-| `src/LedgerChecks.java` | Self-checking tests: boundary dates, overlapping/missing rules, bad input |
+| `src/main/java/com/arditcana/ledger/Country.java`, `src/main/java/com/arditcana/ledger/ProductType.java` | The allowed countries and product types |
+| `src/main/java/com/arditcana/ledger/TaxRule.java` | One tax rate for a country and product type, with effective dates |
+| `src/main/java/com/arditcana/ledger/TaxCalculator.java` | Finds the single matching rule and calculates tax rounded to cents |
+| `src/main/java/com/arditcana/ledger/Purchase.java` | An immutable purchase record: id, price, locked-in tax, total |
+| `src/main/java/com/arditcana/ledger/App.java` | Demo of the July 2027 German law change |
+| `src/main/java/com/arditcana/ledger/LedgerChecks.java` | Self-checking tests: boundary dates, overlapping/missing rules, bad input |
 
 ## How to run
 
-Requires Java 10 or newer (JDK 17+ recommended). From the project root:
+Requires Java 17+ and Maven.
 
-```sh
-javac -d bin src/*.java
-java -cp bin App            # run the demo
-java -cp bin LedgerChecks   # run the checks; exits with an error if any fail
+```
+mvn compile
+java -cp target/classes com.arditcana.ledger.App
+java -cp target/classes com.arditcana.ledger.LedgerChecks
 ```
 
 ## Roadmap

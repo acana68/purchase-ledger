@@ -1,6 +1,7 @@
 package com.arditcana.ledger;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -12,6 +13,15 @@ import org.springframework.context.annotation.Configuration;
 // Job link: keeping business logic free of framework code makes it easier to test and reuse.
 @Configuration
 public class TaxConfig {
+
+    // What: the clock the app reads "today" from. systemDefaultZone() = the server's real time and time zone.
+    // Why here: PurchaseService asks this clock for the purchase date instead of calling LocalDate.now() directly,
+    // so tests can hand in a fixed clock set to any day (like the day a new tax law starts).
+    // Job link: injecting a Clock is the standard way to make time-dependent code testable.
+    @Bean
+    public Clock clock() {
+        return Clock.systemDefaultZone();
+    }
 
     // What: @Bean means "Spring, call this once at startup and share the result with anyone who needs it."
     // Why here: one shared calculator, loaded with the rules. The overlap check runs here at startup.

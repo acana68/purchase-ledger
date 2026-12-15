@@ -41,6 +41,12 @@ public class TaxCalculator {
         }
     }
 
+    // What: returns the loaded rules.
+    // Why here: the GET /tax-rules endpoint shows them. The list is already a read-only copy (List.copyOf), so nobody can change it from outside.
+    public List<TaxRule> getRules() {
+        return rules;
+    }
+
     // findRule = find the ONE rule that matches this country, product type, and date
     // Why here: the right tax depends on all three; a purchase from 2023 must use 2023's rule
     // Job link: "requirements... change quickly as legislative bodies update local laws"

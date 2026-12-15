@@ -49,10 +49,11 @@ public class Purchase {
         // Prevents: a broken purchase being stored. Because purchases are immutable, a bad one
         // could never be corrected in place.
         // Why it matters: the ledger is the source for every financial report; garbage in stays forever.
-        Objects.requireNonNull(productType, "productType");
-        Objects.requireNonNull(country, "country");
-        Objects.requireNonNull(date, "date");
-        Objects.requireNonNull(price, "price");
+        // "Missing field: price" instead of just "price": the API sends this message back to the client, so it must say what's wrong
+        Objects.requireNonNull(productType, "Missing field: productType");
+        Objects.requireNonNull(country, "Missing field: country");
+        Objects.requireNonNull(date, "Missing field: date");
+        Objects.requireNonNull(price, "Missing field: price");
         Objects.requireNonNull(calculator, "calculator");
         // Prevents: negative sales (and negative tax). Refunds should be their own records, not negative purchases.
         if (price.signum() < 0) {

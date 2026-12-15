@@ -2,6 +2,8 @@ package com.arditcana.ledger;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
@@ -12,17 +14,27 @@ import org.springframework.stereotype.Service;
 public class PurchaseService {
 
     private final TaxCalculator taxCalculator;
+    private final PurchaseRepository purchaseRepository;
 
-    // What: constructor injection. Spring sees this constructor needs a TaxCalculator and passes in the one from TaxConfig.
-    // Why here: the service never builds its own calculator, so a test can pass in any calculator it wants.
-    // Job link: "What is dependency injection?" is one of the most common Java interview questions. This is the answer.
-    public PurchaseService(TaxCalculator taxCalculator) {
+    // What: Spring now injects two things: the calculator and the repository.
+    // Why here: the service asks for the PurchaseRepository interface, not InMemoryPurchaseRepository,
+    // so switching to PostgreSQL later doesn't touch this file.
+    public PurchaseService(TaxCalculator taxCalculator, PurchaseRepository purchaseRepository) {
         this.taxCalculator = taxCalculator;
+        this.purchaseRepository = purchaseRepository;
     }
 
-    // What: creates a purchase with tax locked in for its date.
-    // Why here: Step 5 will also save it to a repository here.
+    // What: creates the purchase with tax locked in, then saves it.
     public Purchase recordPurchase(ProductType productType, Country country, LocalDate date, BigDecimal price) {
-        return new Purchase(productType, country, date, price, taxCalculator);
+        Purchase purchase = new Purchase(productType, country, date, price, taxCalculator);
+        return purchaseRepository.save(purchase);
+    }
+
+    public Optional<Purchase> findPurchase(String id) {
+        return purchaseRepository.findById(id);
+    }
+
+    public List<Purchase> findPurchasesByCountry(Country country) {
+        return purchaseRepository.findByCountry(country);
     }
 }

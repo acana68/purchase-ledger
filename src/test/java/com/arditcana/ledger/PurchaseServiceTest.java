@@ -25,4 +25,13 @@ class PurchaseServiceTest {
                 LocalDate.of(2027, 7, 1), new BigDecimal("9.99"));
         assertEquals(new BigDecimal("2.10"), p.getTax());
     }
+
+    // What: a recorded purchase can be found again through the service.
+    // Why here: proves Spring injected the repository and the service saves into it.
+    @Test
+    void recordedPurchaseCanBeFoundAgain() {
+        Purchase p = purchaseService.recordPurchase(ProductType.APP, Country.GB,
+                LocalDate.of(2027, 1, 1), new BigDecimal("9.99"));
+        assertEquals(p, purchaseService.findPurchase(p.getId()).orElseThrow());
+    }
 }
